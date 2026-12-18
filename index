@@ -1,0 +1,175 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gematria Calculator — Mentat</title>
+<style>
+  body { font-family: Georgia, serif; background: #0a1622; color: #e8e0c8; margin: 0; padding: 24px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 28px; margin-bottom: 4px; color: #ffd97a; }
+  p.sub { opacity: 0.75; margin-top: 0; line-height: 1.5; }
+  label { display: block; margin: 20px 0 8px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.7; }
+  input[type="text"] { width: 100%; padding: 14px; font-size: 20px; background: #122335; color: #fff; border: 1px solid #2a4a66; border-radius: 8px; box-sizing: border-box; }
+  .systems { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .systems button { padding: 10px 14px; border-radius: 20px; border: 1px solid #2a4a66; background: #122335; color: #e8e0c8; cursor: pointer; font-size: 14px; }
+  .systems button.active { background: #ffd97a; color: #0a1622; border-color: #ffd97a; font-weight: bold; }
+  .result { margin-top: 24px; background: #122335; border: 1px solid #2a4a66; border-radius: 12px; padding: 20px; }
+  .big { font-size: 42px; color: #ffd97a; margin: 4px 0; }
+  .letters { font-family: monospace; font-size: 14px; line-height: 1.8; word-break: break-all; opacity: 0.9; }
+  .meaning { margin-top: 16px; line-height: 1.6; border-top: 1px solid #2a4a66; padding-top: 14px; }
+  .mentat { font-family: monospace; font-size: 12px; opacity: 0.6; margin-top: 20px; white-space: pre-wrap; }
+  .hint { font-size: 13px; opacity: 0.6; margin-top: 8px; }
+  .note { font-size: 13px; opacity: 0.8; line-height: 1.5; margin-top: 16px; background: #0d1d2c; border: 1px solid #2a4a66; padding: 12px; border-radius: 8px; }
+  a { color: #ffd97a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gematria Calculator</h1>
+  <p class="sub">Mentat — A casting is a program. Trust is the runtime.<br>6 Systems. 6 Circles. Enter any word or phrase. Choose a System.</p>
+
+  <label for="word">Word or Phrase</label>
+  <input id="word" type="text" placeholder="Type a word or phrase..." autocomplete="off" />
+
+  <label>System — 1 to 6</label>
+  <div class="systems" id="systems">
+    <button data-sys="ordinal" class="active">1. English Ordinal</button>
+    <button data-sys="chaldean">2. Chaldean</button>
+    <button data-sys="pythagorean">3. Pythagorean</button>
+    <button data-sys="reverse">4. Reverse Ordinal</button>
+    <button data-sys="hebrew">5. Hebrew Transliteration</button>
+    <button data-sys="aramaic">6. Aramaic Transliteration</button>
+  </div>
+  <div class="hint">Chaldean has no 9. Pythagorean repeats 1-9. Reverse is the mirror. Hebrew &amp; Aramaic are transliterations: English letter → closest letter → its value.</div>
+
+  <div class="result" id="result">
+    <div class="big" id="total">—</div>
+    <div id="root">Enter a word to cast it.</div>
+    <div class="letters" id="letters"></div>
+    <div class="meaning" id="meaning"></div>
+  </div>
+
+  <div class="note" id="hebrewNote" style="display:none;">
+    <b>5. Hebrew Transliteration Map:</b><br>
+    A Aleph 1 • B Bet 2 • C Kaf 20 • D Dalet 4 • E He 5 • F Pe 80 • G Gimel 3 • H He 5 • I Yod 10 • J Yod 10 • K Kaf 20 • L Lamed 30 • M Mem 40 • N Nun 50 • O Ayin 70 • P Pe 80 • Q Qof 100 • R Resh 200 • S Shin 300 • T Tav 400 • U Vav 6 • V Vav 6 • W Vav 6 • X Samekh 60 • Y Yod 10 • Z Zayin 7<br><br>
+    For a true Hebrew word, use Hebrew letters on a Hebrew calculator — this is transliteration for English words.
+  </div>
+
+  <div class="note" id="aramaicNote" style="display:none;">
+    <b>6. Aramaic Transliteration Map:</b><br>
+    A Alap 1 • B Bet 2 • C Kaf 20 • D Dalat 4 • E He 5 • F Pe 80 • G Gamal 3 • H Het 8 • I Yod 10 • J Yod 10 • K Kaf 20 • L Lamad 30 • M Mem 40 • N Nun 50 • O E 70 • P Pe 80 • Q Qof 100 • R Resh 200 • S Semkat 60 • T Taw 400 • U Waw 6 • V Waw 6 • W Waw 6 • X Semkat 60 • Y Yod 10 • Z Zain 7<br><br>
+    <b>Why Aramaic is different from Hebrew:</b> H = Het 8 in Aramaic (He 5 in Hebrew). S = Semkat 60 in Aramaic (Shin 300 in Hebrew). Same alphabet family, different use. Aramaic was the language of the street, of trade, of Daniel and Ezra — the language Nammu would have heard at the market, not just in the temple.
+  </div>
+
+  <div class="mentat" id="mentatCode">// Mentat
+// Word -> Split -> Lookup -> Sum -> Reduce -> Interpret</div>
+
+  <p class="sub" style="margin-top:20px;">Part of <a href="https://sparkpoint.github.io/ixin/">i Xin — The Book of Trust</a>. Gematria is from Greek <i>geometria</i> “measuring the earth” + <i>grammateia</i> “art of letters.” Measuring letters.</p>
+</div>
+
+<script>
+// --- MENTAT MAPS — 6 SYSTEMS ---
+const MAPS = {
+  ordinal: { a:1,b:2,c:3,d:4,e:5,f:6,g:7,h:8,i:9,j:10,k:11,l:12,m:13,n:14,o:15,p:16,q:17,r:18,s:19,t:20,u:21,v:22,w:23,x:24,y:25,z:26 },
+  chaldean: { a:1,b:2,c:3,d:4,e:5,f:8,g:3,h:5,i:1,j:1,k:2,l:3,m:4,n:5,o:7,p:8,q:1,r:2,s:3,t:4,u:6,v:6,w:6,x:5,y:1,z:7 },
+  pythagorean: { a:1,b:2,c:3,d:4,e:5,f:6,g:7,h:8,i:9,j:1,k:2,l:3,m:4,n:5,o:6,p:7,q:8,r:9,s:1,t:2,u:3,v:4,w:5,x:6,y:7,z:8 },
+  reverse: { a:26,b:25,c:24,d:23,e:22,f:21,g:20,h:19,i:18,j:17,k:16,l:15,m:14,n:13,o:12,p:11,q:10,r:9,s:8,t:7,u:6,v:5,w:4,x:3,y:2,z:1 },
+  // 5. Hebrew Transliteration
+  hebrew: { a:1,b:2,c:20,d:4,e:5,f:80,g:3,h:5,i:10,j:10,k:20,l:30,m:40,n:50,o:70,p:80,q:100,r:200,s:300,t:400,u:6,v:6,w:6,x:60,y:10,z:7 },
+  // 6. Aramaic Transliteration — H=Het 8, S=Semkat 60 are the key differences from Hebrew
+  aramaic: { a:1,b:2,c:20,d:4,e:5,f:80,g:3,h:8,i:10,j:10,k:20,l:30,m:40,n:50,o:70,p:80,q:100,r:200,s:60,t:400,u:6,v:6,w:6,x:60,y:10,z:7 }
+};
+
+const HEBREW_NAMES = { a:"Aleph",b:"Bet",c:"Kaf",d:"Dalet",e:"He",f:"Pe",g:"Gimel",h:"He",i:"Yod",j:"Yod",k:"Kaf",l:"Lamed",m:"Mem",n:"Nun",o:"Ayin",p:"Pe",q:"Qof",r:"Resh",s:"Shin",t:"Tav",u:"Vav",v:"Vav",w:"Vav",x:"Samekh",y:"Yod",z:"Zayin" };
+const ARAMAIC_NAMES = { a:"Alap",b:"Bet",c:"Kaf",d:"Dalat",e:"He",f:"Pe",g:"Gamal",h:"Het",i:"Yod",j:"Yod",k:"Kaf",l:"Lamad",m:"Mem",n:"Nun",o:"E",p:"Pe",q:"Qof",r:"Resh",s:"Semkat",t:"Taw",u:"Waw",v:"Waw",w:"Waw",x:"Semkat",y:"Yod",z:"Zain" };
+
+const MEANINGS = {
+  1: "Beginning. Self. The core. The measure.",
+  2: "Duality. Partnership. Self and Other. Mirror.",
+  3: "Synthesis. The third thing from two opposites. Creation.",
+  4: "Structure. Foundation. Four walls. A house. A law.",
+  5: "Change. Movement. Release. Jubilee.",
+  6: "Harmony. Bond. Household. Care.",
+  7: "Seeking. The question. The inner work.",
+  8: "Power. Claim. Authority. Justice.",
+  9: "Completion. The whole. Letting go.",
+  11: "Master Number — Gate. Channel. A doorway between two worlds. Do not reduce.",
+  22: "Master Number — Builder. The vision made into structure."
+};
+
+let currentSystem = "ordinal";
+
+function reduceNum(n) {
+  let steps = [n];
+  while (n > 9 && n !== 11 && n !== 22) {
+    n = String(n).split("").reduce((a,b)=>a+Number(b),0);
+    steps.push(n);
+  }
+  return { root: n, steps };
+}
+
+function cast() {
+  const input = document.getElementById("word").value;
+  const clean = input.toLowerCase().replace(/[^a-z]/g, "");
+  const totalEl = document.getElementById("total");
+  const rootEl = document.getElementById("root");
+  const lettersEl = document.getElementById("letters");
+  const meaningEl = document.getElementById("meaning");
+  const mentatEl = document.getElementById("mentatCode");
+  const hebrewNote = document.getElementById("hebrewNote");
+  const aramaicNote = document.getElementById("aramaicNote");
+
+  hebrewNote.style.display = (currentSystem === "hebrew") ? "block" : "none";
+  aramaicNote.style.display = (currentSystem === "aramaic") ? "block" : "none";
+
+  if (!clean) {
+    totalEl.textContent = "—";
+    rootEl.textContent = "Enter a word to cast it.";
+    lettersEl.textContent = "";
+    meaningEl.textContent = "";
+    return;
+  }
+
+  const map = MAPS[currentSystem];
+  const letters = clean.split("");
+  const values = letters.map(ch => map[ch]);
+  const total = values.reduce((a,b)=>a+b,0);
+  const { root, steps } = reduceNum(total);
+
+  totalEl.textContent = total;
+  rootEl.innerHTML = `<b>${currentSystem.toUpperCase()}</b> &nbsp; ${steps.join(" → ")} &nbsp;•&nbsp; Root: <b>${root}</b>`;
+
+  if (currentSystem === "hebrew") {
+    lettersEl.textContent = letters.map((ch,i)=>`${ch.toUpperCase()}(${HEBREW_NAMES[ch]} ${values[i]})`).join(" + ") + ` = ${total}`;
+  } else if (currentSystem === "aramaic") {
+    lettersEl.textContent = letters.map((ch,i)=>`${ch.toUpperCase()}(${ARAMAIC_NAMES[ch]} ${values[i]})`).join(" + ") + ` = ${total}`;
+  } else {
+    lettersEl.textContent = letters.map((ch,i)=>`${ch.toUpperCase()}${values[i]}`).join(" + ") + ` = ${total}`;
+  }
+
+  meaningEl.innerHTML = `<b>Meaning:</b> ${MEANINGS[root] || ""}<br><br><i>Node Split: Young — fired.<br>Node Lookup: Young — fired.<br>Node Sum: Young — fired.<br>Node Reduce: Young — fired.<br>Node Interpret: Young — fired.</i>`;
+
+  mentatEl.textContent = `// Mentat
+Word "${input}"
+  System: ${currentSystem}
+  Split: [${letters.join(", ")}]
+  Lookup: [${values.join(", ")}]
+  Sum: ${total}
+  Reduce: ${steps.join(" -> ")}
+  Interpret: ${MEANINGS[root]}`;
+}
+
+document.getElementById("word").addEventListener("input", cast);
+document.querySelectorAll("#systems button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll("#systems button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    currentSystem = btn.dataset.sys;
+    cast();
+  });
+});
+</script>
+</body>
+</html>
