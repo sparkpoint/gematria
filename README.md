@@ -1,2 +1,2 @@
-# gematria
-A program to run Gematria calculations using the Mentat Language
+# Readings
+A place to compile Substack Article PDF's.
